@@ -10,7 +10,7 @@ public static class ControllerProtocol
         Blob(3, Join(Int(1, 2), Int(2, 3), Int(3, 1), Int(4, 1), Blob(5, Join(Int(1, 1920), Int(2, 1080))))),
         Blob(4, Join(Int(1, 60), Int(2, 1), Int(3, 3840), Int(4, 2160), Int(5, 1))),
         Int(8, 4), Text(9, deviceId), Int(10, assistance ? 2UL : 1UL),
-        Blob(11, Join(Int(1, 2), Int(2, 1), Int(3, 2), enableClipboard ? Int(8, 3) : [])), Text(12, "4.41.0"));
+        Blob(11, Join(Int(1, 2), Int(2, 1), Int(3, 2), enableClipboard ? Int(8, 3) : [])), Text(12, UuVersions.ConnectClientVersion));
     public static string StreamerData(string controlId, string iceId) => JsonSerializer.Serialize(new
     {
         control_id = controlId,

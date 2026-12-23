@@ -12,8 +12,8 @@ public sealed record LoginState(string Token = "", string UserId = "", string Cl
     public override string ToString() => $"LoginState(Authenticated={IsAuthenticated}, credentials redacted)";
 }
 
-public sealed record ControllerFingerprint(string VersionName = "4.39.1", string VersionCode = "439100",
-    string HttpPlatform = "2");
+public sealed record ControllerFingerprint(string VersionName = UuVersions.ControllerName,
+    string VersionCode = UuVersions.ControllerCode, string HttpPlatform = "2");
 
 public static class UuSigning
 {

@@ -57,7 +57,7 @@ public sealed class UuSignalClient : IAsyncDisposable
         ws.Options.KeepAliveInterval = Timeout.InfiniteTimeSpan; // Engine.IO owns its heartbeat.
         ws.Options.SetRequestHeader("X-NRD-AUTH", room.Token);
         ws.Options.SetRequestHeader("X-NRD-CONTROLLING", "0");
-        ws.Options.SetRequestHeader("streamer_version", "V4.5.3");
+        ws.Options.SetRequestHeader("streamer_version", UuVersions.StreamerVersion);
         ws.Options.SetRequestHeader("streamer_flag", "{\"sdp_flags\":{\"gzip_sdp\":true}}");
         try
         {

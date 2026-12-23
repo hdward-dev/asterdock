@@ -5,6 +5,7 @@ using URemote.Core;
 using URemote.Probe;
 
 Environment.SetEnvironmentVariable("UREMOTE_HOST_PLATFORM", null);
+Environment.SetEnvironmentVariable("UREMOTE_HOST_VERSION", null);
 var passed = 0;
 ConnectionInfoChecks.Run();
 void Check(bool condition, string label)
@@ -20,6 +21,7 @@ void Reject(Action action, string label)
     { Check(true, label); return; }
     throw new Exception("FAIL: " + label);
 }
+HostClientVersionTests.Run(Check);
 TouchTests.Run(Check);
 PrivacyTests.Run(Check, Reject);
 await ScreensaverApiTests.RunAsync(Check);
@@ -128,7 +130,7 @@ foreach (var level in new[] { 1, 2, 3, 4, 5 })
 }
 var state = new LoginState("fixture-token", "fixture-user", "fixture-client", "fixture-device");
 var headers = UuSigning.BuildHeaders(state, "POST", "/api/v1/login/by_mobile", "{\"mobile\":\"测试<&>\"}", 1700000000);
-Check(headers["X-Param-SIGN"] == "38f485211c4d36d301b26682d807c1a9a5d705b2fdd7edf679929dfa8fd12a27", "signature matches independent upstream JavaScript fixture");
+Check(headers["X-Param-SIGN"] == "def2b44d04c90500e6c071236483bff36e6cec86610ffc942ba85a2c84cc6607", "signature matches independent upstream JavaScript fixture");
 Check(headers["Authorization"] == "Bearer fixture-token", "bearer authentication");
 Check(!state.ToString().Contains("fixture-token"), "state ToString redacts credentials");
 Reject(() => UuSigning.ValidatePath("https://other.example/api/v1/test"), "absolute API URL rejected");
@@ -154,9 +156,10 @@ Reject(() => HostMouseMessage.Parse("{\"action\":\"mouse_press\",\"button\":1,\"
 Reject(() => HostMouseMessage.Parse("{\"action\":\"execute_command\",\"content\":\"fixture\"}", PointerCoordinates.MacNormalized), "unknown input action rejected");
 using var hostRequest = UuMacHostProtocol.CreateRoomRequest(state, 0, 1700000000,
     Guid.Parse("00112233-4455-6677-8899-aabbccddeeff"));
+HostClientVersionTests.CheckHeaders(hostRequest);
 Check(hostRequest.Headers.GetValues("X-Param-SIGN").Single() ==
-    "4dc5218f77b22d7f0a46316be6dc8181d35e401c6ebf3ddf7b4f57a65dc4110a",
-    "observed Windows header profile matches independent Python HMAC fixture");
+    "e851538ae6bf5a2c46f6f9bd123a3b4cad72d9104bb343ae52b65e908861dfe0",
+    "Windows 4.52 host headers match independent Python HMAC fixture");
 Check(await hostRequest.Content!.ReadAsStringAsync() == "{\"last_controlled_interval\":0}"
     && hostRequest.Headers.Authorization?.Parameter == "fixture-token",
     "host request body and bearer authentication");

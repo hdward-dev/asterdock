@@ -117,6 +117,7 @@ static class HostApiTests
         public int Requests;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            HostClientVersionTests.CheckHeaders(request);
             Requests++;
             var body = await request.Content!.ReadAsStringAsync(ct);
             using var doc = JsonDocument.Parse(body);
@@ -139,6 +140,7 @@ static class HostApiTests
         public string Primary = "", Backup = "";
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            HostClientVersionTests.CheckHeaders(request);
             if (request.Method != HttpMethod.Post || request.RequestUri?.AbsolutePath != "/api/v2/room/share/upload_sign")
                 throw new Exception("Unexpected assistance request.");
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
@@ -155,6 +157,7 @@ static class HostApiTests
         public bool Enabled { get; private set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            HostClientVersionTests.CheckHeaders(request);
             if (request.Headers.Authorization?.Parameter != "fixture-token") throw new Exception("Missing host authorization.");
             if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath == "/api/v1/device/controllable")
             {
@@ -177,6 +180,7 @@ static class HostApiTests
         public int Requests { get; private set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            HostClientVersionTests.CheckHeaders(request);
             Requests++;
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
             var data = body.RootElement;
@@ -197,6 +201,7 @@ static class HostApiTests
         public int Requests { get; private set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            HostClientVersionTests.CheckHeaders(request);
             Requests++;
             if (request.Method != HttpMethod.Post || request.RequestUri?.AbsolutePath != "/api/v1/device/windows/init"
                 || (refresh ? request.Headers.Authorization?.Parameter != "fixture-token" : request.Headers.Authorization is not null) || request.Headers.GetValues("X-Param-PLAT").Single() != "1")
